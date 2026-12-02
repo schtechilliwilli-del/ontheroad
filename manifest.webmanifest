@@ -1,0 +1,18 @@
+{
+  "name": "Auto-Spiele Online",
+  "short_name": "Auto-Spiele",
+  "description": "Spiele für unterwegs: Gelbes Auto, Sammel-Jagd, Ich sehe was, Rätsel und Dingo-Bingo.",
+  "lang": "de",
+  "id": "./auto-spiele-online.html",
+  "start_url": "./auto-spiele-online.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF9EC",
+  "theme_color": "#F9B21A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
