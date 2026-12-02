@@ -1094,11 +1094,27 @@ function resetAll(){
   toast('Neue Runde — alles auf 0! 🟢');
 }
 
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'instant'});
+function _show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'instant'});
   if(id==='familien')loadFamilien();
   if(id==='stats')loadStats();
   if(id==='auswertung'){const arr=playersArr();const top=Math.max.apply(null,arr.map(p=>p.score||0).concat([0]));const stamp=roomCode+':'+top;if(top>0&&stamp!==_confettiShownFor){_confettiShownFor=stamp;confetti();fanfare();}}
 }
+
+// Zurück-Taste: jeder Bildschirm ist ein Verlaufseintrag, Zurück führt eine Ebene hoch (zuletzt zur Startseite)
+let navDepth=0;
+function go(id){
+  if(id==='home'){ if(navDepth>0){history.go(-navDepth);return;} _show('home');return; }
+  const cur=document.querySelector('.screen.active');
+  if(cur&&cur.id===id){_show(id);return;}
+  navDepth++; history.pushState({s:id,d:navDepth},''); _show(id);
+}
+window.addEventListener('popstate',e=>{
+  if(driveOn)_closeDrive();
+  const st=e.state; navDepth=(st&&st.d)||0;
+  const id=(st&&st.s&&st.s!=='drive'&&document.getElementById(st.s))?st.s:(st&&st.s==='drive'?((document.querySelector('.screen.active')||{}).id||'home'):'home');
+  if(navDepth===0)_show('home'); else _show(id);
+});
+try{history.replaceState({s:'home',d:0},'');}catch(e){}
 function showNotif(v){
   if(v.emoji==='🏁'){confetti();fanfare();}
   if(v.finderId===(me&&me.id)&&v.points>0){beep(1000,0.07);return;}
@@ -1277,8 +1293,9 @@ function profSet(k,v){
 
 // ===== Fahrmodus =====
 let driveOn=false,driveSig='',wakeLock=null;
-function openDrive(){driveOn=true;driveSig='';document.getElementById('driveMode').classList.add('on');renderDrive(true);try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wakeLock=w;}).catch(()=>{});}catch(e){}}
-function closeDrive(){driveOn=false;document.getElementById('driveMode').classList.remove('on');try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
+function openDrive(){if(!driveOn){navDepth++;history.pushState({s:'drive',d:navDepth},'');}driveOn=true;driveSig='';document.getElementById('driveMode').classList.add('on');renderDrive(true);try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wakeLock=w;}).catch(()=>{});}catch(e){}}
+function closeDrive(){if(driveOn&&history.state&&history.state.s==='drive'){history.back();return;}_closeDrive();}
+function _closeDrive(){driveOn=false;document.getElementById('driveMode').classList.remove('on');try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
 function renderDrive(force){
   if(!driveOn)return;
   const rt=(cfg().roadType)||'autobahn';const items=((content().jagd||{})[rt])||[];
