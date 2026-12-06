@@ -268,6 +268,8 @@ const APPROVAL_MIN = 5;
     <div class="whoami" style="margin-top:0">Bisherige Fahrten</div>
     <div class="roomlist" id="roomList"></div>
     <button class="miniadd" onclick="showCreate()">➕ Neue Fahrt starten</button>
+    <button class="miniadd" onclick="doCreateOhneZiel()">🛣️ Der Weg ist das Ziel</button>
+    <p class="hint">Ohne Ziel direkt losspielen. Am selben Tag geht es in derselben Runde weiter.</p>
   </div>
   <div id="createView" style="display:none">
     <div class="field"><label>Name der Fahrt oder Ziel</label><input id="zielInput" maxlength="40" placeholder="z.B. Oma in K&ouml;ln, Sommerurlaub, 12.10." autocomplete="off"></div>
@@ -709,6 +711,17 @@ function doCreateFahrt(){
   R('rooms/'+code+'/meta').update({ziel,created:Date.now()});
   enterRoom(code,ziel);
 }
+function doCreateOhneZiel(){
+  const ziel='Der Weg ist das Ziel';
+  const d=new Date();const code=slug(ziel)+'-'+String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0');
+  R('rooms/'+code+'/meta').once('value',ms=>{
+    if(!ms.val()){
+      R('lobby/'+code).update({ziel,date:Date.now()});
+      R('rooms/'+code+'/meta').update({ziel,ohneZiel:true,created:Date.now()});
+    }
+    enterRoom(code,ziel);
+  });
+}
 function enterRoom(code,zielKnown){
   joinCode=code;
   document.getElementById('lobbyView').style.display='none';
@@ -885,7 +898,7 @@ function renderAll(){
   renderBoard();renderApprovals();
   renderGelb();renderJagd();renderSpy();renderRaetsel();renderBingo();renderAuswertung();renderSchiri();renderPunkte();
   // Ziel-Anzeige
-  const z=room.meta&&room.meta.ziel;
+  const z=room.meta&&!room.meta.ohneZiel&&room.meta.ziel;
   document.getElementById('flagBtn').style.display=z?'flex':'none';
   const zb=document.getElementById('zielBar');
   if(z){zb.style.display='flex';document.getElementById('zielText').innerHTML='Ziel: '+esc(z)+'<small>tippe auf Route f&uuml;r Google Maps</small>';}else zb.style.display='none';
